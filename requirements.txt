@@ -20,4 +20,4 @@ psycopg2-binary==2.9.12
 gunicorn==27.0.1
 
 # Image Processing
-Pillow==13.0.0
+Pillow==13.1.0

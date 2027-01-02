@@ -1,10 +1,9 @@
 """Authenticated JSON API for vocabulary and profile operations."""
 
 from functools import wraps
-from io import BytesIO
 from typing import Any, Callable, Dict
 
-from flask import Blueprint, current_app, jsonify, request, send_file
+from flask import Blueprint, Response, current_app, jsonify, request
 from flask_login import current_user, login_required
 from flask_wtf.csrf import generate_csrf
 from werkzeug.utils import secure_filename
@@ -115,14 +114,11 @@ def export_set(set_id: str):
             set_name=vocab_set.name,
         )
     except ExportSettingsError as error:
-        return error_response(str(error), 400)
-    response = send_file(
-        BytesIO(content.encode('utf-8')),
-        mimetype=ExportService.MIME_TYPES[file_format],
-        as_attachment=True,
-        download_name=f'{secure_filename(vocab_set.name) or "cards"}.{file_format}',
-        max_age=0,
-    )
+        return error_response(ExportSettingsError.MESSAGES.get(error.code, 'Invalid export settings.'), 400)
+
+    response = Response(content, mimetype=ExportService.MIME_TYPES[file_format])
+    filename = f'{secure_filename(vocab_set.name) or "cards"}.{file_format}'
+    response.headers.set('Content-Disposition', 'attachment', filename=filename)
     response.headers['Cache-Control'] = 'private, no-store'
     return response
 

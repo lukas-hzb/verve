@@ -15,6 +15,7 @@ from app.models import User, VocabSet, Card
 from app.models.card import CardReview
 from app.services import UserService, VocabService
 from app.services.import_service import ImportService
+from app.services.export_service import ExportSettingsError
 from app.utils.exceptions import (
     InvalidInputError,
     InvalidCredentialsError,
@@ -243,7 +244,13 @@ class VerveTestCase(unittest.TestCase):
         self.assertEqual(client.get(f'/api/set/{private.id}/export').status_code, 403)
         self.assertEqual(client.get('/api/set/missing/export').status_code, 404)
         own = VocabService.create_user_set(self.user.id, 'Own_Export')
-        self.assertEqual(client.get(f'/api/set/{own.id}/export?format=pdf').status_code, 400)
+        invalid = client.get(f'/api/set/{own.id}/export?format=pdf')
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn('CSV', invalid.get_json()['message'])
+        with patch('app.routes.api.ExportService.serialize', side_effect=ExportSettingsError('internal detail')):
+            failure = client.get(f'/api/set/{own.id}/export')
+        self.assertEqual(failure.status_code, 400)
+        self.assertEqual(failure.get_json()['message'], 'Invalid export settings.')
         shared = VocabSet.query.filter_by(is_shared=True).first()
         self.assertEqual(client.get(f'/api/set/{shared.id}/export?format=tsv').status_code, 200)
         self.assertEqual(self.app.test_client().get(f'/api/set/{own.id}/export').status_code, 401)

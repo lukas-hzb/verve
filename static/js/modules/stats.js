@@ -72,7 +72,7 @@ export class StatsManager {
         }
 
         // Clear previous progress bars
-        this.levelProgressEl.innerHTML = "";
+        this.levelProgressEl.replaceChildren();
         this.levelProgressEl.className = "card-progress"; // Add container class
 
         // Create progress bars for each level
@@ -90,17 +90,23 @@ export class StatsManager {
         const progressItem = document.createElement("div");
         progressItem.className = "card-progress-item";
 
-        // Map level to accent class (assuming 1-5 maps to accent-1 to accent-5)
-        const accentClass = `bg-accent-${level}`;
+        const label = document.createElement("span");
+        label.className = "card-progress-label";
+        label.textContent = `Level ${level} (${count} ${count === 1 ? 'Card' : 'Cards'})`;
 
-        progressItem.innerHTML = `
-            <span class="card-progress-label">Level ${level} (${count} ${count === 1 ? 'Card' : 'Cards'})</span>
-            <div class="card-progress-bar-container">
-                <div class="card-progress-bar ${accentClass}" style="width: ${percentage}%;">
-                    <span class="card-progress-value">${Math.round(percentage)}%</span>
-                </div>
-            </div>
-        `;
+        const container = document.createElement("div");
+        container.className = "card-progress-bar-container";
+        const bar = document.createElement("div");
+        bar.className = `card-progress-bar bg-accent-${level}`;
+        bar.style.width = `${percentage}%`;
+
+        const value = document.createElement("span");
+        value.className = "card-progress-value";
+        value.textContent = `${Math.round(percentage)}%`;
+
+        bar.appendChild(value);
+        container.appendChild(bar);
+        progressItem.append(label, container);
         this.levelProgressEl.appendChild(progressItem);
     }
 
@@ -132,6 +138,6 @@ export class StatsManager {
 
     showError(message) {
         this.totalCardsEl.textContent = message;
-        this.levelProgressEl.innerHTML = "";
+        this.levelProgressEl.replaceChildren();
     }
 }
