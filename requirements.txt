@@ -17,7 +17,7 @@ python-dotenv==1.2.4  # For environment variable management
 psycopg2-binary==2.9.12
 
 # Production Server
-gunicorn==26.2.0
+gunicorn==27.0.1
 
 # Image Processing
 Pillow==13.0.0
